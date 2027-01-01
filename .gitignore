@@ -1,0 +1,40 @@
+# Unreal Engine build products, caches and local saves
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+/Plugins/**/Saved/
+/Plugins/**/DerivedDataCache/
+/Config/User*.ini
+/Config/DefaultEditorPerProjectUserSettings.ini
+
+# Generated workspaces and editor settings
+/.setup/
+/.vs/
+/.vscode/
+/.idea/
+/.ignore
+/*.code-workspace
+/*.sln
+/*.slnx
+/*.suo
+/*.VC.db
+/*.VC.opendb
+/compile_commands.json
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Local files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.pfx
+*.keystore
+.env
+.env.*
+!.env.example
