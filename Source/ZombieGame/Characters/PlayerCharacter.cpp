@@ -3,7 +3,16 @@
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
+
 #include "Camera/CameraComponent.h"
+
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputMappingContext.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
 
 APlayerCharacter::APlayerCharacter()
 {
@@ -101,4 +110,104 @@ void APlayerCharacter::EndPlay(
         static_cast<int32>(EndPlayReason));
 
     Super::EndPlay(EndPlayReason);
+}
+
+void APlayerCharacter::SetupPlayerInputComponent(
+    UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    APlayerController* PC =
+        Cast<APlayerController>(GetController());
+
+    if (!PC)
+    {
+        return;
+    }
+
+    UEnhancedInputLocalPlayerSubsystem* Subsystem =
+        ULocalPlayer::GetSubsystem<
+            UEnhancedInputLocalPlayerSubsystem
+        >(PC->GetLocalPlayer());
+
+    UEnhancedInputComponent* EnhancedInput =
+        Cast<UEnhancedInputComponent>(PlayerInputComponent);
+
+    if (!Subsystem || !EnhancedInput)
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT("Enhanced Input initialization failed")
+        );
+
+        return;
+    }
+
+    if (!PlayerMappingContext || !MoveAction || !LookAction)
+    {
+        UE_LOG(
+            LogTemp,
+            Error,
+            TEXT("Input assets are not configured")
+        );
+
+        return;
+    }
+
+    // 添加输入映射
+    Subsystem->AddMappingContext(
+        PlayerMappingContext,
+        0
+    );
+
+    // 绑定移动输入
+    EnhancedInput->BindAction(
+        MoveAction,
+        ETriggerEvent::Triggered,
+        this,
+        &APlayerCharacter::Move
+    );
+
+    // 绑定视角输入
+    EnhancedInput->BindAction(
+        LookAction,
+        ETriggerEvent::Triggered,
+        this,
+        &APlayerCharacter::Look
+    );
+
+    UE_LOG(
+        LogTemp,
+        Display,
+        TEXT("Enhanced Input initialized")
+    );
+}
+
+void APlayerCharacter::Move(
+    const FInputActionValue& Value)
+{
+    const FVector2D MovementVector =
+        Value.Get<FVector2D>();
+
+    AddMovementInput(
+        GetActorForwardVector(),
+        MovementVector.Y
+    );
+
+    AddMovementInput(
+        GetActorRightVector(),
+        MovementVector.X
+    );
+}
+
+void APlayerCharacter::Look(
+    const FInputActionValue& Value)
+{
+    const FVector2D LookAxis =
+        Value.Get<FVector2D>();
+
+    AddControllerYawInput(LookAxis.X);
+
+    AddControllerPitchInput(LookAxis.Y);
 }
